@@ -4,10 +4,12 @@ import { coerceToValidatableString } from './coerceToString'
 export default class RegexValidationRule extends IValidationRule {
     private errorMessage: string = 'Field is invalid.'
     private regexString: string = '';
+    private flags: string = '';
 
-    constructor(regex: string) {
+    constructor(regex: string, flags: string = '') {
         super()
         this.regexString = regex
+        this.flags = flags
     }
 
     isValid(param: string): [boolean, string] {
@@ -23,7 +25,7 @@ export default class RegexValidationRule extends IValidationRule {
             return [false, this.errorMessage]
         }
 
-        const isValid = new RegExp(this.regexString).test(value)
+        const isValid = new RegExp(this.regexString, this.flags).test(value)
         return [isValid, isValid ? '' : this.errorMessage]
     }
 
@@ -39,7 +41,8 @@ export default class RegexValidationRule extends IValidationRule {
         this.errorMessage = message
     }
 
-    setRegex(regex: string) {
+    setRegex(regex: string, flags: string = '') {
         this.regexString = regex
+        this.flags = flags
     }
 }

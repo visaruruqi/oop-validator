@@ -8,13 +8,23 @@ interface CleanupData {
 
 const cleanupMap = new WeakMap<HTMLElement, CleanupData>()
 
-function patternToRegexString(pattern: string | RegExp): string {
+interface PatternParts {
+  source: string
+  flags: string
+}
+
+function patternToParts(pattern: string | RegExp): PatternParts {
   if (typeof pattern === 'string') {
     // Strip leading/trailing slashes if it's a /regex/ string
-    const match = pattern.match(/^\/(.*)\/[gimsuy]*$/)
-    return match ? match[1] : pattern
+    const match = pattern.match(/^\/(.*)\/([gimsuy]*)$/)
+    return match ? { source: match[1], flags: match[2] } : { source: pattern, flags: '' }
   }
-  return pattern.source
+  return { source: pattern.source, flags: pattern.flags }
+}
+
+function patternKey(pattern: string | RegExp): string {
+  const parts = patternToParts(pattern)
+  return `/${parts.source}/${parts.flags}`
 }
 
 export const vPattern: Directive<HTMLElement, string | RegExp> = {
@@ -34,8 +44,8 @@ export const vPattern: Directive<HTMLElement, string | RegExp> = {
     ensureFieldController(el, form, fieldName)
 
     if (!(el as HTMLInputElement).disabled) {
-      const regexStr = patternToRegexString(binding.value)
-      const rule = new RegexValidationRule(regexStr)
+      const { source, flags } = patternToParts(binding.value)
+      const rule = new RegexValidationRule(source, flags)
       rule.ruleKey = 'pattern'
       form.registerRule(fieldName, 'pattern', rule)
     }
@@ -50,8 +60,8 @@ export const vPattern: Directive<HTMLElement, string | RegExp> = {
     if (!cleanup) return
     // Compare by regex source+flags (not reference) since regex literals
     // create new objects on each render, which would trigger infinite loops.
-    const newStr = patternToRegexString(binding.value)
-    const oldStr = binding.oldValue ? patternToRegexString(binding.oldValue) : undefined
+    const newStr = patternKey(binding.value)
+    const oldStr = binding.oldValue ? patternKey(binding.oldValue) : undefined
     if (newStr === oldStr && (el as HTMLInputElement).disabled === ((el as any).__prevDisabled)) return
 
     const form = getFormInstance(el)
@@ -60,8 +70,8 @@ export const vPattern: Directive<HTMLElement, string | RegExp> = {
     form.unregisterRule(cleanup.fieldName, 'pattern')
 
     if (!(el as HTMLInputElement).disabled) {
-      const regexStr = patternToRegexString(binding.value)
-      const rule = new RegexValidationRule(regexStr)
+      const { source, flags } = patternToParts(binding.value)
+      const rule = new RegexValidationRule(source, flags)
       rule.ruleKey = 'pattern'
       form.registerRule(cleanup.fieldName, 'pattern', rule)
     }

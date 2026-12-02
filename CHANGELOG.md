@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `v-pattern` now keeps the regex flags. It passed only `pattern.source` (or the body of a `'/…/flags'` string) to `RegexValidationRule`, which rebuilt it with `new RegExp(source)`, so `/…/i` silently became case-sensitive — e.g. an AngularJS-ported URL pattern rejected `https://example.com/Path`. `RegexValidationRule` takes an optional `flags` argument (constructor and `setRegex`), and `v-pattern` passes the RegExp's `flags` or the string's trailing flags. Patterns without flags behave as before. `v-pattern`'s update check now compares source and flags, so a change in flags alone re-registers the rule.
+
 ## [1.2.0] - 2026-08-21
 
 ### Added
