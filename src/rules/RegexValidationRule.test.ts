@@ -45,4 +45,16 @@ describe('RegexValidationRule', () => {
         expect(isValid).toBe(false);
         expect(errorMessage).toBe('Field is invalid.');
     });
+
+    it('should apply the given flags', () => {
+        const rule = new RegexValidationRule("^[a-z]+$", "i");
+        expect(rule.isValid('Freeway')[0]).toBe(true);
+        expect(new RegexValidationRule("^[a-z]+$").isValid('Freeway')[0]).toBe(false);
+    });
+
+    it('should replace the flags when setRegex is called', () => {
+        const rule = new RegexValidationRule("^[a-z]+$", "i");
+        rule.setRegex("^[a-z]+$");
+        expect(rule.isValid('Freeway')[0]).toBe(false);
+    });
 });
