@@ -46,6 +46,19 @@ describe('v-pattern directive', () => {
     expect(rule.isValid('Freeway')[0]).toBe(true);
   });
 
+  it.each([
+    ['/^abc$/d', /^abc$/d],
+    ['/^abc$/v', /^abc$/v],
+  ])('should parse %s like the equivalent RegExp', async (patternString, regExp) => {
+    const { vPattern } = await import('./vPattern');
+    const fromString = mountWithPattern(vPattern, patternString);
+    const fromRegExp = mountWithPattern(vPattern, regExp);
+    expect(fromString.isValid('abc')[0]).toBe(true);
+    for (const value of ['abc', 'abd', patternString]) {
+      expect(fromString.isValid(value)).toEqual(fromRegExp.isValid(value));
+    }
+  });
+
   it('should stay case-sensitive without flags', async () => {
     const { vPattern } = await import('./vPattern');
     expect(mountWithPattern(vPattern, /^[a-z]+$/).isValid('Freeway')[0]).toBe(false);

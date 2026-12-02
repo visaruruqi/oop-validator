@@ -16,7 +16,7 @@ interface PatternParts {
 function patternToParts(pattern: string | RegExp): PatternParts {
   if (typeof pattern === 'string') {
     // Strip leading/trailing slashes if it's a /regex/ string
-    const match = pattern.match(/^\/(.*)\/([gimsuy]*)$/)
+    const match = pattern.match(/^\/(.*)\/([dgimsuvy]*)$/)
     return match ? { source: match[1], flags: match[2] } : { source: pattern, flags: '' }
   }
   return { source: pattern.source, flags: pattern.flags }
